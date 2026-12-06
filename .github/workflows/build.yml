@@ -2,7 +2,7 @@ name: Bauen und veroeffentlichen
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   build:
+    name: Minecraft ${{ matrix.mc }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.11', '26.1', '26.2', '26.3']
     steps:
       - uses: actions/checkout@v4
 
@@ -21,32 +26,33 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Mod bauen
+      - name: Bauen
         run: |
-          chmod +x gradlew
-          for i in 1 2 3; do
-            ./gradlew build --no-configuration-cache && exit 0
-            echo "Fehlgeschlagen (Versuch $i) - neuer Versuch in 30 s"; sleep 30
-          done
-          exit 1
-
-      - name: Meteor-Addon bauen
-        working-directory: meteor-addon
-        run: |
-          chmod +x gradlew
-          for i in 1 2 3; do
-            ./gradlew build --no-configuration-cache && exit 0
-            echo "Fehlgeschlagen (Versuch $i) - neuer Versuch in 30 s"; sleep 30
-          done
-          exit 1
+          build() {
+            for i in 1 2 3; do
+              (cd "$1" && chmod +x gradlew && ./gradlew build -Pmc=${{ matrix.mc }} --no-configuration-cache) > "log-$2.txt" 2>&1 && { echo "OK: $2"; return 0; }
+              if grep -qE "status code (429|5[0-9][0-9])|Could not GET|Read timed out|Connection reset" "log-$2.txt"; then
+                echo "Server-Problem bei $2 (Versuch $i) - neuer Versuch in 30 s"; sleep 30
+              else
+                break
+              fi
+            done
+            echo "FEHLER: $2"; grep -E "error:|warning: \[removal\]|What went wrong|> " "log-$2.txt" | head -150; tail -30 "log-$2.txt"
+            return 1
+          }
+          ok=0
+          build . mod || ok=1
+          if [ -d meteor-addon ]; then build meteor-addon addon || ok=1; fi
+          exit $ok
 
       - name: Dateien einsammeln
         id: v
         run: |
-          VERSION=$(grep -E '^(version|mod_version)=' gradle.properties | head -1 | cut -d= -f2)
+          VERSION=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p out
           for d in build/libs meteor-addon/build/libs; do
+            [ -d $d ] || continue
             for f in $d/*.jar; do
               case "$f" in *-sources.jar|*-dev.jar) ;; *) cp "$f" out/ ;; esac
             done
@@ -54,9 +60,13 @@ jobs:
           ls -l out
 
       - name: Release erstellen
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.v.outputs.version }}
-          name: Version ${{ steps.v.outputs.version }}
+          tag_name: v${{ steps.v.outputs.version }}-mc${{ matrix.mc }}
+          name: Version ${{ steps.v.outputs.version }} für Minecraft ${{ matrix.mc }}
+          body: |
+            Für **Minecraft ${{ matrix.mc }}** (Fabric).
+            Normale Mod und Meteor-Addon (falls vorhanden) – nimm nur eins von beiden.
           files: out/*.jar
-          make_latest: true
+          make_latest: ${{ matrix.mc == '26.3' }}

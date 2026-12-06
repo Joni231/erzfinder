@@ -2,11 +2,19 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-version = project.mod_version
-group = project.maven_group
+// Minecraft-Version waehlen: gradlew build -Pmc=26.2   (ohne Angabe: 26.2)
+def mc = project.findProperty('mc') ?: '26.2'
+def props = new Properties()
+file("versions/${mc}.properties").withInputStream { props.load(it) }
+def javaVersion = props.java_version as int
+
+version = "${project.mod_version}+mc${mc}"
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = 'erzfinder'
+}
+
+repositories {
 }
 
 loom {
@@ -20,27 +28,29 @@ loom {
 	}
 }
 
+sourceSets.client.java.srcDir "versions/${mc}/java"
+
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${props.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${props.fabric_api_version}"
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def expandProps = [version: project.version, mc_range: props.mc_range, java_version: props.java_version]
+	inputs.properties expandProps
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand expandProps
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaVersion
 	it.options.encoding = "UTF-8"
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
 }

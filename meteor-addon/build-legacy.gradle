@@ -1,0 +1,55 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+// Minecraft-Version waehlen: gradlew build -Pmc=26.2   (ohne Angabe: 26.2)
+def mc = project.findProperty('mc') ?: '26.2'
+def props = new Properties()
+file("versions/${mc}.properties").withInputStream { props.load(it) }
+def javaVersion = props.java_version as int
+
+version = "${project.mod_version}+mc${mc}"
+
+base {
+	archivesName = 'erzfinder-meteor'
+}
+
+repositories {
+	maven {
+		name = 'meteor-maven'
+		url = 'https://maven.meteordev.org/releases'
+	}
+	maven {
+		name = 'meteor-maven-snapshots'
+		url = 'https://maven.meteordev.org/snapshots'
+	}
+}
+
+sourceSets.main.java.srcDir "versions/${mc}/java"
+
+dependencies {
+	minecraft "com.mojang:minecraft:${props.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${props.fabric_api_version}"
+	modImplementation "meteordevelopment:meteor-client:${props.meteor_version}"
+}
+
+processResources {
+	def expandProps = [version: project.version, mc_range: props.mc_range, java_version: props.java_version]
+	inputs.properties expandProps
+
+	filesMatching("fabric.mod.json") {
+		expand expandProps
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = javaVersion
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
