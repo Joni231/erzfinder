@@ -8,7 +8,7 @@ import net.minecraft.world.item.Items;
 
 /** Meteor-Addon: der Erzfinder als Modul "erzfinder" in der Kategorie "Erzfinder". */
 public class Addon extends MeteorAddon {
-	public static final Category CATEGORY = new Category("Erzfinder", Items.DIAMOND_ORE::getDefaultInstance);
+	public static final Category CATEGORY = VMeteor.category("Erzfinder", Items.DIAMOND_ORE);
 
 	@Override
 	public void onInitialize() {

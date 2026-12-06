@@ -17,9 +17,6 @@ import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.TrapezoidHeight;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
@@ -71,7 +68,7 @@ public final class OreRegistry {
 	}
 
 	/** Eine einzelne Erz-Generierung (z. B. "kleine Diamant-Adern") mit allem, was zum Nachrechnen noetig ist. */
-	public record OreFeature(PlacedFeature placed, OreConfiguration config, boolean scattered,
+	public record OreFeature(PlacedFeature placed, OreCfg config, boolean scattered,
 							 int step, int index, OreType type, List<Step> steps) {}
 
 	/** Alle Erz-Generierungen einer Dimension. */
@@ -141,15 +138,11 @@ public final class OreRegistry {
 			List<PlacedFeature> features = perStep.get(step).features();
 			for (int index = 0; index < features.size(); index++) {
 				PlacedFeature placed = features.get(index);
-				ConfiguredFeature<?, ?> configured = placed.feature().value();
-				boolean normalOre = configured.feature() == Feature.ORE;
-				boolean scatteredOre = configured.feature() == Feature.SCATTERED_ORE;
-				if (!normalOre && !scatteredOre) {
+				OreCfg config = VOre.ore(placed);
+				if (config == null) {
 					continue;
 				}
-				if (!(configured.config() instanceof OreConfiguration config)) {
-					continue;
-				}
+				boolean scatteredOre = config.scattered;
 				OreType type = OreType.of(config);
 				if (type == null) {
 					continue; // z. B. Erde, Kies, Granit ...

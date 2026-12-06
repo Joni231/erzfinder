@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 import java.util.Set;
 
@@ -43,8 +42,8 @@ public enum OreType {
 	}
 
 	/** Welche Erz-Art erzeugt diese Erz-Generierung? (null = keine, die uns interessiert) */
-	public static OreType of(OreConfiguration config) {
-		for (OreConfiguration.TargetBlockState target : config.targetStates) {
+	public static OreType of(OreCfg config) {
+		for (OreCfg.Target target : config.targetStates) {
 			Block block = target.state.getBlock();
 			for (OreType type : values()) {
 				if (type.blocks.contains(block)) {

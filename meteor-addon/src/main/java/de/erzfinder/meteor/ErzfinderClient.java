@@ -31,8 +31,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+import static de.erzfinder.meteor.VCmd.argument;
+import static de.erzfinder.meteor.VCmd.literal;
 
 /**
  * Erzfinder: Seed eingeben -> die Mod rechnet aus, wo Erze generiert wurden,
@@ -542,10 +542,10 @@ public class ErzfinderClient {
 	}
 
 	private static void chat(Component text) {
-		Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(text);
+		V.systemChat(text);
 	}
 
 	private static void overlay(Minecraft mc, Component text) {
-		mc.gui.hud.setOverlayMessage(text, false);
+		V.overlay(text);
 	}
 }

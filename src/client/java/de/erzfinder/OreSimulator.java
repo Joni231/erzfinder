@@ -13,7 +13,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -39,7 +38,7 @@ public final class OreSimulator {
 	}
 
 	/** Eine Erz-Ader: alle Bloecke, die bei einer Platzierung entstanden sind. */
-	public record Vein(OreType type, OreConfiguration config, List<BlockPos> blocks) {}
+	public record Vein(OreType type, OreCfg config, List<BlockPos> blocks) {}
 
 	private static final RandomSource DUMMY = RandomSource.create(0L);
 
@@ -53,7 +52,7 @@ public final class OreSimulator {
 	// Pruefen: Gibt es das Erz noch?
 	// ------------------------------------------------------------------------------------------
 
-	public static Status status(ClientLevel level, BlockPos pos, OreType type, OreConfiguration config) {
+	public static Status status(ClientLevel level, BlockPos pos, OreType type, OreCfg config) {
 		if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
 			return Status.WEG; // nicht geladen -> koennen wir nicht pruefen
 		}
@@ -61,8 +60,8 @@ public final class OreSimulator {
 		if (type.is(state)) {
 			return Status.SICHTBAR;
 		}
-		for (OreConfiguration.TargetBlockState target : config.targetStates) {
-			if (target.target.test(state, DUMMY)) {
+		for (OreCfg.Target target : config.targetStates) {
+			if (target.test(state, pos, DUMMY)) {
 				return Status.VERDECKT; // noch Stein/Tiefenschiefer/Netherrack – unberuehrt
 			}
 		}
@@ -174,7 +173,7 @@ public final class OreSimulator {
 	/** Nachbau von Minecrafts OreFeature (normale Erz-Adern). */
 	private List<BlockPos> placeNormal(Context ctx, BlockPos origin) {
 		RandomSource random = ctx.random();
-		OreConfiguration config = ctx.feature().config();
+		OreCfg config = ctx.feature().config();
 		ClientLevel level = ctx.level();
 
 		float angle = random.nextFloat() * (float) Math.PI;
@@ -196,7 +195,7 @@ public final class OreSimulator {
 		return doPlace(level, random, config, x1, x2, z1, z2, y1, y2, startX, startY, startZ, width, height);
 	}
 
-	private List<BlockPos> doPlace(ClientLevel level, RandomSource random, OreConfiguration config,
+	private List<BlockPos> doPlace(ClientLevel level, RandomSource random, OreCfg config,
 								   double minX, double maxX, double minZ, double maxZ, double minY, double maxY,
 								   int x, int y, int z, int width, int height) {
 		List<BlockPos> placed = new ArrayList<>();
@@ -283,7 +282,7 @@ public final class OreSimulator {
 	/** Nachbau von Minecrafts ScatteredOreFeature (verstreute Erze, z. B. Antiker Schutt). */
 	private List<BlockPos> placeScattered(Context ctx, BlockPos origin) {
 		RandomSource random = ctx.random();
-		OreConfiguration config = ctx.feature().config();
+		OreCfg config = ctx.feature().config();
 		ClientLevel level = ctx.level();
 		List<BlockPos> placed = new ArrayList<>();
 		int count = random.nextInt(config.size + 1);
@@ -307,14 +306,14 @@ public final class OreSimulator {
 	 * – Ist dort noch der passende Stein, pruefen wir die Luft-Regel wie Minecraft.
 	 * Dabei werden die Zufallszahlen genau wie im Original verbraucht.
 	 */
-	private static boolean wouldPlace(ClientLevel level, RandomSource random, OreConfiguration config, BlockPos.MutableBlockPos pos) {
+	private static boolean wouldPlace(ClientLevel level, RandomSource random, OreCfg config, BlockPos.MutableBlockPos pos) {
 		BlockState current = level.getBlockState(pos);
-		for (OreConfiguration.TargetBlockState target : config.targetStates) {
+		for (OreCfg.Target target : config.targetStates) {
 			if (current.is(target.state.getBlock())) {
 				shouldSkipAirCheck(random, config.discardChanceOnAirExposure);
 				return true;
 			}
-			if (target.target.test(current, random)) {
+			if (target.test(current, pos, random)) {
 				if (shouldSkipAirCheck(random, config.discardChanceOnAirExposure)) {
 					return true;
 				}
