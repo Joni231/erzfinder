@@ -1,0 +1,54 @@
+name: Bauen und veroeffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Mod bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-configuration-cache
+
+      - name: Meteor-Addon bauen
+        working-directory: meteor-addon
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-configuration-cache
+
+      - name: Dateien einsammeln
+        id: v
+        run: |
+          VERSION=$(grep -E '^(version|mod_version)=' gradle.properties | head -1 | cut -d= -f2)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          mkdir -p out
+          for d in build/libs meteor-addon/build/libs; do
+            for f in $d/*.jar; do
+              case "$f" in *-sources.jar|*-dev.jar) ;; *) cp "$f" out/ ;; esac
+            done
+          done
+          ls -l out
+
+      - name: Release erstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: Version ${{ steps.v.outputs.version }}
+          files: out/*.jar
+          make_latest: true

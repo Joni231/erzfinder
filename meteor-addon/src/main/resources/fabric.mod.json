@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "erzfinder-meteor",
+	"version": "${version}",
+	"name": "Erzfinder (Meteor-Addon)",
+	"description": "Rechnet aus dem Seed aus, wo Erze liegen, und zeigt die naechsten an. Befehle: /erzfinder",
+	"authors": [
+		"Joni231"
+	],
+	"contact": {
+		"sources": "https://github.com/Joni231/erzfinder"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"meteor": [
+			"de.erzfinder.meteor.Addon"
+		]
+	},
+	"custom": {
+		"meteor-client:color": "90,220,120"
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*",
+		"meteor-client": "*"
+	},
+	"breaks": {
+		"erzfinder": "*"
+	}
+}

@@ -6,9 +6,18 @@ Berechnet aus dem Welt-Seed, wo Erze generiert wurden, zeigt die nächsten an un
 
 ## ⬇️ Download
 
+**[Alle Downloads (Mod + Meteor-Addon)](https://github.com/Joni231/erzfinder/releases/latest)**
+
+Direkt die normale Mod:
 **[erzfinder-1.0.0.jar herunterladen](https://github.com/Joni231/erzfinder/raw/main/download/erzfinder-1.0.0.jar)**
 
 (Die Datei liegt im Ordner [`download/`](download/).)
+
+## Meteor-Addon
+
+Du nutzt **[Meteor Client](https://meteorclient.com)**? Dann nimm statt der normalen Mod die **Meteor-Addon-Version** (`erzfinder-meteor-….jar`, gleicher Download-Link oben unter „Releases“). Im Meteor-Menü findest du sie in der Kategorie **„Erzfinder“** als Modul **`erzfinder`**. Modul an = Erze werden berechnet und angezeigt, aus = Pause. Den Seed setzt du wie gewohnt mit `/erzfinder seed <seed>`.
+
+Für das Addon brauchst du Meteor Client für 26.2 und die Fabric API im Mods-Ordner. Nicht zusammen mit der normalen Mod benutzen.
 
 ## Installieren
 
