@@ -5,7 +5,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -87,7 +86,7 @@ public final class OreRegistry {
 
 	/** Dauert ca. 1 Sekunde – deshalb im Hintergrund aufrufen. */
 	public static OreRegistry load() {
-		OreRegistry registry = new OreRegistry(VanillaRegistries.createLookup());
+		OreRegistry registry = new OreRegistry(VOre.lookup());
 		registry.overworld = registry.build(MultiNoiseBiomeSourceParameterLists.OVERWORLD, -64, 384);
 		registry.nether = registry.build(MultiNoiseBiomeSourceParameterLists.NETHER, 0, 128);
 		return registry;

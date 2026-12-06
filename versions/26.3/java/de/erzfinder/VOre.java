@@ -30,4 +30,9 @@ public final class VOre {
 	public static boolean test(RuleTest t, BlockState state, BlockPos pos, RandomSource random) {
 		return t.test(state, pos, random);
 	}
+
+	/** Alle Vanilla-Weltgenerierungsdaten. */
+	public static net.minecraft.core.HolderLookup.Provider lookup() {
+		return net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+	}
 }

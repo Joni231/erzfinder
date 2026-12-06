@@ -90,4 +90,13 @@ public final class V {
 	public static void systemChat(Component c) {
 		mc().gui.getChat().addMessage(c);
 	}
+
+	/** Inhalt eines Shulkers o. Ae. als normale Stapel. */
+	public static java.util.List<ItemStack> containerItems(ItemStack box) {
+		java.util.List<ItemStack> out = new java.util.ArrayList<>();
+		var c = box.get(net.minecraft.core.component.DataComponents.CONTAINER);
+		if (c == null) return out;
+		for (ItemStack s : c.nonEmptyItems()) out.add(s);
+		return out;
+	}
 }

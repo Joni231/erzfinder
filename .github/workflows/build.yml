@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         mc: ['1.21.11', '26.1', '26.2', '26.3']
     steps:
@@ -29,10 +30,10 @@ jobs:
       - name: Bauen
         run: |
           build() {
-            for i in 1 2 3; do
+            for i in 1 2 3 4 5; do
               (cd "$1" && chmod +x gradlew && ./gradlew build -Pmc=${{ matrix.mc }} --no-configuration-cache) > "log-$2.txt" 2>&1 && { echo "OK: $2"; return 0; }
-              if grep -qE "status code (429|5[0-9][0-9])|Could not GET|Read timed out|Connection reset" "log-$2.txt"; then
-                echo "Server-Problem bei $2 (Versuch $i) - neuer Versuch in 30 s"; sleep 30
+              if grep -qE "status code (429|5[0-9][0-9])|Could not GET|Could not resolve|Read timed out|Connection reset" "log-$2.txt"; then
+                echo "Server-Problem bei $2 (Versuch $i) - neuer Versuch in 30 s"; sleep 60
               else
                 break
               fi

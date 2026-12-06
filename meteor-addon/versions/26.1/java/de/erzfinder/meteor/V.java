@@ -88,6 +88,16 @@ public final class V {
 
 	/** Nachricht nur im eigenen Chat (auch ohne Spieler). */
 	public static void systemChat(Component c) {
-		mc().gui.getChat().addMessage(c);
+		LocalPlayer p = mc().player;
+		if (p != null) p.sendSystemMessage(c);
+	}
+
+	/** Inhalt eines Shulkers o. Ae. als normale Stapel. */
+	public static java.util.List<ItemStack> containerItems(ItemStack box) {
+		java.util.List<ItemStack> out = new java.util.ArrayList<>();
+		var c = box.get(net.minecraft.core.component.DataComponents.CONTAINER);
+		if (c == null) return out;
+		for (var t : c.nonEmptyItems()) out.add(t.create());
+		return out;
 	}
 }
