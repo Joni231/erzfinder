@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "erzfinder",
+	"version": "${version}",
+	"name": "Erzfinder (Seed)",
+	"description": "Berechnet aus dem Welt-Seed, wo Erze generiert wurden, zeigt die naechsten an und prueft, ob sie noch da sind.",
+	"authors": ["Joni231"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"de.erzfinder.ErzfinderClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
