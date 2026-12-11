@@ -127,6 +127,7 @@ public class ErzfinderClient implements ClientModInitializer {
 	// ==========================================================================================
 
 	private void onTick(Minecraft mc) {
+		Updater.tick();
 		ClientLevel level = mc.level;
 		LocalPlayer player = mc.player;
 		if (level == null || player == null) {
